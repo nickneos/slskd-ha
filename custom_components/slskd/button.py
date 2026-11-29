@@ -1,0 +1,80 @@
+"""Button platform for the slskd integration."""
+
+from __future__ import annotations
+
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
+
+from homeassistant.components.button import ButtonEntity, ButtonEntityDescription
+from homeassistant.const import EntityCategory
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+
+from . import SlskdConfigEntry
+from .api import SlskdApiClient, SlskdApiError
+from .coordinator import SlskdDataUpdateCoordinator
+from .entity import SlskdEntity
+
+
+@dataclass(frozen=True, kw_only=True)
+class SlskdButtonEntityDescription(ButtonEntityDescription):
+    """Describes a slskd button entity."""
+
+    press_fn: Callable[[SlskdApiClient], Awaitable[None]]
+
+
+BUTTONS: tuple[SlskdButtonEntityDescription, ...] = (
+    SlskdButtonEntityDescription(
+        key="rescan_shares",
+        translation_key="rescan_shares",
+        entity_category=EntityCategory.CONFIG,
+        icon="mdi:folder-refresh",
+        press_fn=lambda api: api.async_rescan_shares(),
+    ),
+    SlskdButtonEntityDescription(
+        key="clear_completed_downloads",
+        translation_key="clear_completed_downloads",
+        entity_category=EntityCategory.CONFIG,
+        icon="mdi:broom",
+        press_fn=lambda api: api.async_clear_completed_downloads(),
+    ),
+)
+
+
+async def async_setup_entry(
+    hass: HomeAssistant,
+    entry: SlskdConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
+) -> None:
+    """Set up slskd buttons from a config entry."""
+    coordinator = entry.runtime_data
+    async_add_entities(
+        SlskdButtonEntity(coordinator, description) for description in BUTTONS
+    )
+
+
+class SlskdButtonEntity(SlskdEntity, ButtonEntity):
+    """Representation of a slskd action button."""
+
+    entity_description: SlskdButtonEntityDescription
+
+    def __init__(
+        self,
+        coordinator: SlskdDataUpdateCoordinator,
+        description: SlskdButtonEntityDescription,
+    ) -> None:
+        """Initialize the button."""
+        super().__init__(coordinator, description.key)
+        self.entity_description = description
+
+    async def async_press(self) -> None:
+        """Handle the button press."""
+        try:
+            await self.entity_description.press_fn(self.coordinator.api)
+        except SlskdApiError as err:
+            raise HomeAssistantError(
+                f"Failed to trigger {self.entity_description.key}: {err}"
+            ) from err
+
+        await self.coordinator.async_request_refresh()

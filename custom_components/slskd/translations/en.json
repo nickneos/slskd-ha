@@ -1,0 +1,71 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to slskd",
+        "description": "Enter the URL and API key for your slskd instance.",
+        "data": {
+          "url": "slskd URL",
+          "api_key": "API key",
+          "verify_ssl": "Verify SSL certificate"
+        },
+        "data_description": {
+          "url": "Base URL including protocol and port, e.g. http://192.168.1.50:5030"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect to slskd.",
+      "invalid_auth": "Invalid API key.",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "This slskd instance is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "slskd options",
+        "data": {
+          "scan_interval": "Polling interval (seconds)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "server_connected": {
+        "name": "Soulseek server connected"
+      }
+    },
+    "sensor": {
+      "active_downloads": {
+        "name": "Active downloads"
+      },
+      "active_uploads": {
+        "name": "Active uploads"
+      },
+      "download_speed": {
+        "name": "Download speed"
+      },
+      "upload_speed": {
+        "name": "Upload speed"
+      },
+      "shared_files": {
+        "name": "Shared files"
+      },
+      "shared_directories": {
+        "name": "Shared directories"
+      }
+    },
+    "button": {
+      "rescan_shares": {
+        "name": "Rescan shares"
+      },
+      "clear_completed_downloads": {
+        "name": "Clear completed downloads"
+      }
+    }
+  }
+}
