@@ -33,11 +33,22 @@ from .const import (
 
 _LOGGER = logging.getLogger(__name__)
 
+SCAN_INTERVAL_SELECTOR = NumberSelector(
+    NumberSelectorConfig(
+        min=MIN_SCAN_INTERVAL,
+        max=MAX_SCAN_INTERVAL,
+        step=1,
+        unit_of_measurement="s",
+        mode=NumberSelectorMode.BOX,
+    )
+)
+
 STEP_USER_DATA_SCHEMA = vol.Schema(
     {
         vol.Required(CONF_URL, default="http://localhost:5030"): str,
         vol.Required(CONF_API_KEY): str,
         vol.Optional(CONF_VERIFY_SSL, default=True): bool,
+        vol.Optional(CONF_SCAN_INTERVAL, default=DEFAULT_SCAN_INTERVAL): SCAN_INTERVAL_SELECTOR,
     }
 )
 
@@ -53,9 +64,7 @@ class SlskdConfigFlow(ConfigFlow, domain=DOMAIN):
         """Return the options flow handler."""
         return SlskdOptionsFlow()
 
-    async def async_step_user(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
+    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Handle the initial configuration step."""
         errors: dict[str, str] = {}
 
@@ -94,6 +103,11 @@ class SlskdConfigFlow(ConfigFlow, domain=DOMAIN):
                 return self.async_create_entry(
                     title=f"slskd ({normalized_url})",
                     data=data,
+                    options={
+                        CONF_SCAN_INTERVAL: int(
+                            user_input.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
+                        )
+                    },
                 )
 
         return self.async_show_form(
@@ -106,9 +120,7 @@ class SlskdConfigFlow(ConfigFlow, domain=DOMAIN):
 class SlskdOptionsFlow(OptionsFlow):
     """Handle options flow for slskd."""
 
-    async def async_step_init(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Manage slskd options."""
         if user_input is not None:
             return self.async_create_entry(
@@ -117,24 +129,14 @@ class SlskdOptionsFlow(OptionsFlow):
                 }
             )
 
-        current_interval = self.config_entry.options.get(
-            CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL
-        )
+        current_interval = self.config_entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
 
         schema = vol.Schema(
             {
                 vol.Required(
                     CONF_SCAN_INTERVAL,
                     default=current_interval,
-                ): NumberSelector(
-                    NumberSelectorConfig(
-                        min=MIN_SCAN_INTERVAL,
-                        max=MAX_SCAN_INTERVAL,
-                        step=1,
-                        unit_of_measurement="s",
-                        mode=NumberSelectorMode.BOX,
-                    )
-                ),
+                ): SCAN_INTERVAL_SELECTOR,
             }
         )
 
