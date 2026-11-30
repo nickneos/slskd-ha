@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 
@@ -22,6 +23,7 @@ class SlskdButtonEntityDescription(ButtonEntityDescription):
     """Describes a slskd button entity."""
 
     press_fn: Callable[[SlskdApiClient], Awaitable[None]]
+    refresh_delay: float = 0.0
 
 
 BUTTONS: tuple[SlskdButtonEntityDescription, ...] = (
@@ -31,6 +33,7 @@ BUTTONS: tuple[SlskdButtonEntityDescription, ...] = (
         entity_category=EntityCategory.CONFIG,
         icon="mdi:folder-refresh",
         press_fn=lambda api: api.async_rescan_shares(),
+        refresh_delay=2.0,
     ),
     SlskdButtonEntityDescription(
         key="clear_completed_downloads",
@@ -52,6 +55,7 @@ BUTTONS: tuple[SlskdButtonEntityDescription, ...] = (
         entity_category=EntityCategory.CONFIG,
         icon="mdi:lan-disconnect",
         press_fn=lambda api: api.async_disconnect_client(),
+        refresh_delay=1.0,
     ),
     SlskdButtonEntityDescription(
         key="connect_client",
@@ -59,6 +63,7 @@ BUTTONS: tuple[SlskdButtonEntityDescription, ...] = (
         entity_category=EntityCategory.CONFIG,
         icon="mdi:lan-connect",
         press_fn=lambda api: api.async_connect_client(),
+        refresh_delay=3.0,
     ),
 )
 
@@ -70,9 +75,7 @@ async def async_setup_entry(
 ) -> None:
     """Set up slskd buttons from a config entry."""
     coordinator = entry.runtime_data
-    async_add_entities(
-        SlskdButtonEntity(coordinator, description) for description in BUTTONS
-    )
+    async_add_entities(SlskdButtonEntity(coordinator, description) for description in BUTTONS)
 
 
 class SlskdButtonEntity(SlskdEntity, ButtonEntity):
@@ -94,8 +97,9 @@ class SlskdButtonEntity(SlskdEntity, ButtonEntity):
         try:
             await self.entity_description.press_fn(self.coordinator.api)
         except SlskdApiError as err:
-            raise HomeAssistantError(
-                f"Failed to trigger {self.entity_description.key}: {err}"
-            ) from err
+            raise HomeAssistantError(f"Failed to trigger {self.entity_description.key}: {err}") from err
+
+        if self.entity_description.refresh_delay > 0:
+            await asyncio.sleep(self.entity_description.refresh_delay)
 
         await self.coordinator.async_request_refresh()

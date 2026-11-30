@@ -64,14 +64,7 @@ class SlskdApiClient:
             "Accept": "application/json",
         }
 
-    async def _request(
-        self,
-        method: str,
-        path: str,
-        *,
-        params: dict[str, Any] | None = None,
-        json_data: Any = None,
-    ) -> Any:
+    async def _request(self, method: str, path: str, *, params: dict[str, Any] | None = None, json_data: Any = None,) -> Any:
         """Perform an async HTTP request against the slskd API."""
         url = f"{self.base_url}/{path.lstrip('/')}"
 
