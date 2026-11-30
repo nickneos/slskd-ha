@@ -39,6 +39,27 @@ BUTTONS: tuple[SlskdButtonEntityDescription, ...] = (
         icon="mdi:broom",
         press_fn=lambda api: api.async_clear_completed_downloads(),
     ),
+    SlskdButtonEntityDescription(
+        key="clear_completed_uploads",
+        translation_key="clear_completed_uploads",
+        entity_category=EntityCategory.CONFIG,
+        icon="mdi:broom",
+        press_fn=lambda api: api.async_clear_completed_uploads(),
+    ),
+    SlskdButtonEntityDescription(
+        key="disconnect_client",
+        translation_key="disconnect_client",
+        entity_category=EntityCategory.CONFIG,
+        icon="mdi:lan-disconnect",
+        press_fn=lambda api: api.async_disconnect_client(),
+    ),
+    SlskdButtonEntityDescription(
+        key="connect_client",
+        translation_key="connect_client",
+        entity_category=EntityCategory.CONFIG,
+        icon="mdi:lan-connect",
+        press_fn=lambda api: api.async_connect_client(),
+    ),
 )
 
 

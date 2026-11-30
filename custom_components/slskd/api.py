@@ -75,12 +75,16 @@ class SlskdApiClient:
         """Perform an async HTTP request against the slskd API."""
         url = f"{self.base_url}/{path.lstrip('/')}"
 
+        headers = self._headers()
+        if json_data is None and method.upper() not in ("GET", "HEAD", "OPTIONS"):
+            headers["Content-Type"] = "application/json"
+
         try:
             async with asyncio.timeout(self._timeout):
                 async with self._session.request(
                     method,
                     url,
-                    headers=self._headers(),
+                    headers=headers,
                     params=params,
                     json=json_data,
                 ) as response:
@@ -170,15 +174,24 @@ class SlskdApiClient:
 
     async def async_rescan_shares(self) -> None:
         """Trigger a rescan of shared files/directories in slskd."""
-        # TODO: Replace with the actual slskd rescan shares endpoint
-        # Example: await self._request("PUT", "/api/v0/shares")
-        raise NotImplementedError("Implement async_rescan_shares in api.py")
+        await self._request("PUT", "/api/v0/shares")
 
     async def async_clear_completed_downloads(self) -> None:
         """Clear completed downloads in slskd."""
-        # TODO: Replace with the actual slskd clear completed downloads endpoint
-        # Example: await self._request("DELETE", "/api/v0/transfers/downloads/all/completed")
-        raise NotImplementedError("Implement async_clear_completed_downloads in api.py")
+        await self._request("DELETE", "/api/v0/transfers/downloads/all/completed")
+
+    async def async_clear_completed_uploads(self) -> None:
+        """Clear completed uploads in slskd."""
+        await self._request("DELETE", "/api/v0/transfers/uploads/all/completed")
+
+    async def async_disconnect_client(self) -> None:
+        """Clear completed uploads in slskd."""
+        await self._request("DELETE", "/api/v0/server")
+
+    async def async_connect_client(self) -> None:
+        """Clear completed uploads in slskd."""
+        await self._request("PUT", "/api/v0/server")
+        
 
     @staticmethod
     def _metric_value(metrics: dict[str, Any], key: str, default: float = 0.0) -> float:

@@ -66,6 +66,15 @@
       },
       "clear_completed_downloads": {
         "name": "Clear completed downloads"
+      },
+      "clear_completed_uploads": {
+        "name": "Clear completed uploads"
+      },
+      "disconnect_client": {
+        "name": "Disconnect client"
+      },
+      "connect_client": {
+        "name": "Connect client"
       }
     }
   }
