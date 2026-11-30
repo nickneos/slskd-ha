@@ -44,12 +44,12 @@ SENSORS: tuple[SlskdSensorEntityDescription, ...] = (
         icon="mdi:upload",
         value_fn=lambda data: data.active_uploads,
     ),
-    SlskdSensorEntityDescription(
+SlskdSensorEntityDescription(
         key="download_speed",
         translation_key="download_speed",
         device_class=SensorDeviceClass.DATA_RATE,
         native_unit_of_measurement=UnitOfDataRate.BYTES_PER_SECOND,
-        suggested_unit_of_measurement=UnitOfDataRate.KILOBYTES_PER_SECOND,
+        suggested_unit_of_measurement=UnitOfDataRate.KIBIBYTES_PER_SECOND,
         suggested_display_precision=1,
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda data: data.download_speed,
@@ -59,7 +59,7 @@ SENSORS: tuple[SlskdSensorEntityDescription, ...] = (
         translation_key="upload_speed",
         device_class=SensorDeviceClass.DATA_RATE,
         native_unit_of_measurement=UnitOfDataRate.BYTES_PER_SECOND,
-        suggested_unit_of_measurement=UnitOfDataRate.KILOBYTES_PER_SECOND,
+        suggested_unit_of_measurement=UnitOfDataRate.KIBIBYTES_PER_SECOND,
         suggested_display_precision=1,
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda data: data.upload_speed,
