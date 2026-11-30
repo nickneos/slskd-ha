@@ -7,7 +7,6 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 
 from homeassistant.components.button import ButtonEntity, ButtonEntityDescription
-from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
@@ -30,7 +29,6 @@ BUTTONS: tuple[SlskdButtonEntityDescription, ...] = (
     SlskdButtonEntityDescription(
         key="rescan_shares",
         translation_key="rescan_shares",
-        entity_category=EntityCategory.CONFIG,
         icon="mdi:folder-refresh",
         press_fn=lambda api: api.async_rescan_shares(),
         refresh_delay=2.0,
@@ -38,21 +36,18 @@ BUTTONS: tuple[SlskdButtonEntityDescription, ...] = (
     SlskdButtonEntityDescription(
         key="clear_completed_downloads",
         translation_key="clear_completed_downloads",
-        entity_category=EntityCategory.CONFIG,
         icon="mdi:broom",
         press_fn=lambda api: api.async_clear_completed_downloads(),
     ),
     SlskdButtonEntityDescription(
         key="clear_completed_uploads",
         translation_key="clear_completed_uploads",
-        entity_category=EntityCategory.CONFIG,
         icon="mdi:broom",
         press_fn=lambda api: api.async_clear_completed_uploads(),
     ),
     SlskdButtonEntityDescription(
         key="disconnect_client",
         translation_key="disconnect_client",
-        entity_category=EntityCategory.CONFIG,
         icon="mdi:lan-disconnect",
         press_fn=lambda api: api.async_disconnect_client(),
         refresh_delay=1.0,
@@ -60,7 +55,6 @@ BUTTONS: tuple[SlskdButtonEntityDescription, ...] = (
     SlskdButtonEntityDescription(
         key="connect_client",
         translation_key="connect_client",
-        entity_category=EntityCategory.CONFIG,
         icon="mdi:lan-connect",
         press_fn=lambda api: api.async_connect_client(),
         refresh_delay=3.0,
