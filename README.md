@@ -24,6 +24,12 @@ A custom Home Assistant (HACS) integration for monitoring and controlling a [sls
 | --- | --- |
 | **Rescan shares** | Triggers a rescan of your `slskd` shared directories. |
 | **Clear completed downloads** | Clears all completed downloads in `slskd`. |
+| **Clear completed uploads** | Clears all completed uploads in `slskd`. |
+| **Connect client** | Connects the client to the Soulseek network. |
+| **Disconnect client** | Disconnects the client from the Soulseek network. |
+
+![slskd](img/slskd.jpg)
+
 
 ## Prerequisites
 
